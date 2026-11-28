@@ -17,6 +17,7 @@ public static class DiagnosticAnalyzerExtensions
     public static Task<ImmutableArray<Diagnostic>> GetDiagnosticsAsync(
         this DiagnosticAnalyzer analyzer,
         (string Text, string Path)[] files,
+        Ct ct,
         OutputKind outputKind = OutputKind.DynamicallyLinkedLibrary,
         (string Path, string Key, string Value)[]? editorConfig = null) =>
         CSharpCompilation.Create(
@@ -27,8 +28,8 @@ public static class DiagnosticAnalyzerExtensions
                 new CSharpCompilationOptions(
                     outputKind, allowUnsafe: true, nullableContextOptions: NullableContextOptions.Enable))
             .WithAnalyzers(
-                [analyzer], new AnalyzerOptions([], new TestAnalyzerConfigOptionsProvider(editorConfig ?? [])))
-            .GetAnalyzerDiagnosticsAsync();
+                [analyzer], new AnalyzerOptions([], new TestAnalyzerConfigOptionsProvider(editorConfig ?? [])), ct)
+            .GetAnalyzerDiagnosticsAsync(ct);
 
     private sealed class TestAnalyzerConfigOptionsProvider(
         (string Path, string Key, string Value)[] editorConfig) : AnalyzerConfigOptionsProvider
