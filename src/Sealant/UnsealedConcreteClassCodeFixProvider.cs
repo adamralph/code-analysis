@@ -45,11 +45,11 @@ internal sealed class UnsealedConcreteClassCodeFixProvider : CodeFixProvider
         var derivedTypes = await SymbolFinder.FindDerivedClassesAsync(
             type, context.Document.Project.Solution, transitive: false, cancellationToken: context.CancellationToken).ConfigureAwait(false);
 
-        void Register(string title, string key, Func<TypeDeclarationSyntax, TypeDeclarationSyntax> fix) =>
+        void Register(string title, string key, Func<TypeDeclarationSyntax, Ct, TypeDeclarationSyntax> fix) =>
             context.RegisterCodeFix(
                 CodeAction.Create(
                     title,
-                    _ => Task.FromResult(context.Document.WithSyntaxRoot(root.ReplaceNode(declaration, fix(declaration)))),
+                    ct => Task.FromResult(context.Document.WithSyntaxRoot(root.ReplaceNode(declaration, fix(declaration, ct)))),
                     $"{UnsealedConcreteClassAnalyzer.Rule.Id}.{key}"),
                 context.Diagnostics);
 
@@ -64,7 +64,7 @@ internal sealed class UnsealedConcreteClassCodeFixProvider : CodeFixProvider
         }
     }
 
-    private static TypeDeclarationSyntax Seal(TypeDeclarationSyntax declaration)
+    private static TypeDeclarationSyntax Seal(TypeDeclarationSyntax declaration, Ct _)
     {
         var (insertionIndex, nextToken) = GetInsertionPoint(declaration);
         var sealedToken = SyntaxFactory.Token(SyntaxKind.SealedKeyword).WithTrailingTrivia(SyntaxFactory.Space);
@@ -78,7 +78,7 @@ internal sealed class UnsealedConcreteClassCodeFixProvider : CodeFixProvider
         return declaration.WithModifiers(declaration.Modifiers.Insert(insertionIndex, sealedToken));
     }
 
-    private static TypeDeclarationSyntax Unseal(TypeDeclarationSyntax declaration)
+    private static TypeDeclarationSyntax Unseal(TypeDeclarationSyntax declaration, Ct ct)
     {
         var (insertionIndex, nextToken) = GetInsertionPoint(declaration);
 
@@ -93,7 +93,7 @@ internal sealed class UnsealedConcreteClassCodeFixProvider : CodeFixProvider
             nextToken = modifier;
         }
 
-        var newLine = declaration.SyntaxTree.GetNewLine();
+        var newLine = declaration.SyntaxTree.GetNewLine(ct);
         var indentation = nextToken.LeadingTrivia.GetTrailingWhitespace();
         var trivia = new List<SyntaxTrivia>();
 

@@ -5,9 +5,9 @@ namespace Sealant;
 
 internal static class SyntaxExtensions
 {
-    public static string GetNewLine(this SyntaxTree tree)
+    public static string GetNewLine(this SyntaxTree tree, Ct ct)
     {
-        foreach (var trivia in tree.GetRoot().DescendantTrivia())
+        foreach (var trivia in tree.GetRoot(ct).DescendantTrivia())
         {
             if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
             {
