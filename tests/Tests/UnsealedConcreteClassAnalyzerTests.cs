@@ -9,6 +9,8 @@ namespace Tests;
 
 public static class UnsealedConcreteClassAnalyzerTests
 {
+    private static Ct Ct => TestContext.Current.CancellationToken;
+
     [Theory]
     [InlineData("public class Foo { }")]
     [InlineData("internal class Foo { }")]
@@ -386,7 +388,7 @@ public static class UnsealedConcreteClassAnalyzerTests
     public static async Task UnsealedCommentInOnePartialFileSuppressesTheDiagnostic()
     {
         var diagnostics = await new UnsealedConcreteClassAnalyzer().GetDiagnosticsAsync(
-            [("// unsealed\npublic partial class Foo { }", "A.cs"), ("public partial class Foo { }", "B.cs")]);
+            [("// unsealed\npublic partial class Foo { }", "A.cs"), ("public partial class Foo { }", "B.cs")], ct: Ct);
 
         Assert.Empty(diagnostics);
     }
@@ -421,7 +423,7 @@ public static class UnsealedConcreteClassAnalyzerTests
     public static async Task TopLevelStatementsAreNotReported()
     {
         var diagnostics = await new UnsealedConcreteClassAnalyzer().GetDiagnosticsAsync(
-            [("var foo = 1;", "Program.cs")], OutputKind.ConsoleApplication);
+            [("var foo = 1;", "Program.cs")], outputKind: OutputKind.ConsoleApplication, ct: Ct);
 
         Assert.Empty(diagnostics);
     }
@@ -555,7 +557,7 @@ public static class UnsealedConcreteClassAnalyzerTests
                     """,
                     "Generated.cs"),
                 ("public partial class Foo { }", "Test.cs"),
-            ]);
+            ], ct: Ct);
 
         var diagnostic = Assert.Single(diagnostics);
         Assert.Equal("Test.cs", diagnostic.Location.SourceTree?.FilePath);
@@ -565,7 +567,7 @@ public static class UnsealedConcreteClassAnalyzerTests
     public static async Task PartialTypeSplitAcrossGeneratedAndHandWrittenFilesIsReportedAtTheHandWrittenFile()
     {
         var diagnostics = await new UnsealedConcreteClassAnalyzer().GetDiagnosticsAsync(
-            [("public partial class Foo { }", "Test.g.cs"), ("public partial class Foo { }", "Test.cs")]);
+            [("public partial class Foo { }", "Test.g.cs"), ("public partial class Foo { }", "Test.cs")], ct: Ct);
 
         var diagnostic = Assert.Single(diagnostics);
         Assert.Equal("Test.cs", diagnostic.Location.SourceTree?.FilePath);
@@ -575,7 +577,7 @@ public static class UnsealedConcreteClassAnalyzerTests
     public static async Task PartialTypeSplitWithHandWrittenFileFirstIsReportedAtTheHandWrittenFile()
     {
         var diagnostics = await new UnsealedConcreteClassAnalyzer().GetDiagnosticsAsync(
-            [("public partial class Foo { }", "Test.cs"), ("public partial class Foo { }", "Test.g.cs")]);
+            [("public partial class Foo { }", "Test.cs"), ("public partial class Foo { }", "Test.g.cs")], ct: Ct);
 
         var diagnostic = Assert.Single(diagnostics);
         Assert.Equal("Test.cs", diagnostic.Location.SourceTree?.FilePath);
@@ -593,7 +595,7 @@ public static class UnsealedConcreteClassAnalyzerTests
                     """,
                     "Generated.cs"),
                 ("public partial class Foo { }", "Test.cs"),
-            ]);
+            ], ct: Ct);
 
         var diagnostic = Assert.Single(diagnostics);
         Assert.Equal("Test.cs", diagnostic.Location.SourceTree?.FilePath);
@@ -700,7 +702,7 @@ public static class UnsealedConcreteClassAnalyzerTests
             [
                 ("A.cs", "sealant.SEAL0001.visibilities", "public"),
                 ("B.cs", "sealant.SEAL0001.visibilities", "private"),
-            ]);
+            ], ct: Ct);
 
         var diagnostic = Assert.Single(diagnostics);
         Assert.Equal("A.cs", diagnostic.Location.SourceTree?.FilePath);
@@ -715,7 +717,7 @@ public static class UnsealedConcreteClassAnalyzerTests
             [
                 ("A.cs", "sealant.SEAL0001.visibilities", "private"),
                 ("B.cs", "sealant.SEAL0001.visibilities", "public"),
-            ]);
+            ], ct: Ct);
 
         Assert.Empty(diagnostics);
     }
@@ -745,5 +747,5 @@ public static class UnsealedConcreteClassAnalyzerTests
             [(Text: source, Path: filePath)],
             editorConfig: visibilities is null
                 ? null
-                : [(Path: filePath, Key: "sealant.SEAL0001.visibilities", Value: visibilities)]);
+                : [(Path: filePath, Key: "sealant.SEAL0001.visibilities", Value: visibilities)], ct: Ct);
 }

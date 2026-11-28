@@ -7,11 +7,13 @@ namespace Tests;
 
 public static class UnsealedConcreteClassCodeFixProviderTests
 {
+    private static Ct Ct => TestContext.Current.CancellationToken;
+
     [Fact]
     public static async Task RegistersSealAndUnsealActionsWhenTypeHasNoDerivedTypes()
     {
         var actions = await new UnsealedConcreteClassCodeFixProvider()
-            .GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(), "public class Foo { }");
+            .GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(), "public class Foo { }", ct: Ct);
 
         Assert.Equal(2, actions.Length);
         Assert.Equal("Seal type", actions[0].Title);
@@ -26,7 +28,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
         var actions = await new UnsealedConcreteClassCodeFixProvider()
             .GetCodeActionsAsync(
                 new UnsealedConcreteClassAnalyzer(),
-                "public class Base { } public sealed class Derived : Base { }");
+                "public class Base { } public sealed class Derived : Base { }", ct: Ct);
 
         var action = Assert.Single(actions);
         Assert.Equal("Mark as unsealed (has derived types)", action.Title);
@@ -39,7 +41,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
         var actions = await new UnsealedConcreteClassCodeFixProvider()
             .GetCodeActionsAsync(
                 new UnsealedConcreteClassAnalyzer(),
-                "public class Base<T> { } public sealed class Derived : Base<int> { }");
+                "public class Base<T> { } public sealed class Derived : Base<int> { }", ct: Ct);
 
         var action = Assert.Single(actions);
         Assert.Equal("Mark as unsealed (has derived types)", action.Title);
@@ -67,7 +69,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     public static async Task SealsTypeWithoutDerivedTypes(string source, string expected)
     {
         var actual = await new UnsealedConcreteClassCodeFixProvider()
-            .ApplyFixAsync(new UnsealedConcreteClassAnalyzer(), source, "SEAL0001.Seal");
+            .ApplyFixAsync(new UnsealedConcreteClassAnalyzer(), source, "SEAL0001.Seal", ct: Ct);
 
         Assert.Equal(expected, actual);
     }
@@ -79,7 +81,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
             .ApplyFixAllAsync(
                 new UnsealedConcreteClassAnalyzer(),
                 "public class Foo { } public class Bar { }",
-                "SEAL0001.Seal");
+                "SEAL0001.Seal", ct: Ct);
 
         Assert.Equal("public sealed class Foo { } public sealed class Bar { }", actual);
     }
@@ -91,7 +93,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
             .ApplyFixAllAsync(
                 new UnsealedConcreteClassAnalyzer(),
                 "public class Foo { } public class Base { } public class Derived : Base { }",
-                "SEAL0001.Seal");
+                "SEAL0001.Seal", ct: Ct);
 
         Assert.Equal(
             "public sealed class Foo { } public class Base { } public sealed class Derived : Base { }",
@@ -196,7 +198,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     public static async Task UnsealsTypeWithoutDerivedTypes(string source, string expected)
     {
         var actual = await new UnsealedConcreteClassCodeFixProvider()
-            .ApplyFixAsync(new UnsealedConcreteClassAnalyzer(), source, "SEAL0001.Unseal");
+            .ApplyFixAsync(new UnsealedConcreteClassAnalyzer(), source, "SEAL0001.Unseal", ct: Ct);
 
         Assert.Equal(expected, actual);
     }
@@ -211,7 +213,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
                 public class Foo { }
                 public class Bar { }
                 """,
-                "SEAL0001.Unseal");
+                "SEAL0001.Unseal", ct: Ct);
 
         Assert.Equal("""
             // unsealed
@@ -232,7 +234,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
                 public class Derived : Base { }
                 public class Standalone { }
                 """,
-                "SEAL0001.Unseal");
+                "SEAL0001.Unseal", ct: Ct);
 
         Assert.Equal("""
             public class Base { }
@@ -250,7 +252,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
             .ApplyFixAsync(
                 new UnsealedConcreteClassAnalyzer(),
                 "public class Base { } public class Derived : Base { }",
-                "SEAL0001.Unseal.DerivedTypes");
+                "SEAL0001.Unseal.DerivedTypes", ct: Ct);
 
         Assert.Equal("// unsealed\npublic class Base { } public class Derived : Base { }", actual);
     }
@@ -267,7 +269,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
                 public class Base2 { }
                 public sealed class Derived2 : Base2 { }
                 """,
-                "SEAL0001.Unseal.DerivedTypes");
+                "SEAL0001.Unseal.DerivedTypes", ct: Ct);
 
         Assert.Equal("""
             // unsealed
@@ -290,7 +292,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
                 public class Derived : Base { }
                 public class Standalone { }
                 """,
-                "SEAL0001.Unseal.DerivedTypes");
+                "SEAL0001.Unseal.DerivedTypes", ct: Ct);
 
         Assert.Equal("""
             // unsealed
