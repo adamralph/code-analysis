@@ -9,6 +9,8 @@ internal static class SyntaxExtensions
     {
         foreach (var trivia in tree.GetRoot(ct).DescendantTrivia())
         {
+            ct.ThrowIfCancellationRequested();
+
             if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
             {
                 return trivia.ToString();
