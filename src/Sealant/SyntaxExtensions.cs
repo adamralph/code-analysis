@@ -21,13 +21,22 @@ internal static class SyntaxExtensions
     public static bool HasEndOfLineBetween(this SyntaxToken first, SyntaxToken second) =>
         first.TrailingTrivia.ContainsEndOfLine() || second.LeadingTrivia.ContainsEndOfLine();
 
+    public static SyntaxTrivia? GetTrailingWhitespace(this SyntaxTriviaList triviaList) =>
+        triviaList.Count > 0 &&
+        triviaList[triviaList.Count - 1] is var lastTrivia &&
+        lastTrivia.IsKind(SyntaxKind.WhitespaceTrivia)
+            ? lastTrivia
+            : null;
+
     public static bool StartsLine(this SyntaxToken token)
     {
-        var previous = token.GetPreviousToken();
+        if (token.LeadingTrivia.ContainsEndOfLine())
+        {
+            return true;
+        }
 
-        return token.LeadingTrivia.ContainsEndOfLine() ||
-            previous.IsKind(SyntaxKind.None) ||
-            previous.TrailingTrivia.ContainsEndOfLine();
+        var previous = token.GetPreviousToken();
+        return previous.IsKind(SyntaxKind.None) || previous.TrailingTrivia.ContainsEndOfLine();
     }
 
     private static bool ContainsEndOfLine(this SyntaxTriviaList trivia)
