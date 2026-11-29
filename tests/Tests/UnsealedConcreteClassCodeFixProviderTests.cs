@@ -427,4 +427,49 @@ public static class UnsealedConcreteClassCodeFixProviderTests
             public class Standalone { }
             """, actual);
     }
+
+    [Fact]
+    public static async Task SealsPartialProgramDeclarationWithTopLevelStatements()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider()
+            .ApplyFixAsync(
+                new UnsealedConcreteClassAnalyzer(),
+                """
+                using System;
+                Console.WriteLine("hello");
+
+                public partial class Program { }
+                """,
+                "SEAL0001.Seal", ct: Ct);
+
+        Assert.Equal("""
+            using System;
+            Console.WriteLine("hello");
+
+            public sealed partial class Program { }
+            """, actual);
+    }
+
+    [Fact]
+    public static async Task UnsealsPartialProgramDeclarationWithTopLevelStatements()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider()
+            .ApplyFixAsync(
+                new UnsealedConcreteClassAnalyzer(),
+                """
+                using System;
+                Console.WriteLine("hello");
+
+                public partial class Program { }
+                """,
+                "SEAL0001.Unseal", ct: Ct);
+
+        Assert.Equal("""
+            using System;
+            Console.WriteLine("hello");
+
+            // unsealed
+            public partial class Program { }
+            """, actual);
+    }
 }
