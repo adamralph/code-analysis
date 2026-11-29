@@ -49,6 +49,72 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     }
 
     [Theory]
+    [InlineData("public class Foo { public virtual void M() { } }")]
+    [InlineData("public class Foo { public virtual int P { get; set; } }")]
+    [InlineData("public class Foo { public virtual int this[int index] => index; }")]
+    [InlineData("public class Foo { public virtual event System.EventHandler? E; }")]
+    public static async Task RegistersOnlyNewVirtualMembersUnsealActionWhenTypeHasNewVirtualMembers(string source)
+    {
+        var actions = await new UnsealedConcreteClassCodeFixProvider()
+            .GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(), source, ct: Ct);
+
+        var action = Assert.Single(actions);
+        Assert.Equal("Mark as unsealed (has new virtual members)", action.Title);
+        Assert.Equal("SEAL0001.Unseal.NewVirtualMembers", action.EquivalenceKey);
+    }
+
+    [Fact]
+    public static async Task RegistersSealAndUnsealActionsWhenTypeOnlyOverridesMembers()
+    {
+        var actions = await new UnsealedConcreteClassCodeFixProvider()
+            .GetCodeActionsAsync(
+                new UnsealedConcreteClassAnalyzer(),
+                """public class Foo { public override string ToString() => ""; }""", ct: Ct);
+
+        Assert.Equal(2, actions.Length);
+        Assert.Equal("Seal type", actions[0].Title);
+        Assert.Equal("Mark as unsealed", actions[1].Title);
+    }
+
+    [Fact]
+    public static async Task FixAllDoesNotUnsealTypesWithNewVirtualMembers()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider()
+            .ApplyFixAllAsync(
+                new UnsealedConcreteClassAnalyzer(),
+                """
+                public class Standalone { }
+                public class Virtual { public virtual void M() { } }
+                """,
+                "SEAL0001.Unseal", ct: Ct);
+
+        Assert.Equal("""
+            // unsealed
+            public class Standalone { }
+            public class Virtual { public virtual void M() { } }
+            """, actual);
+    }
+
+    [Fact]
+    public static async Task FixAllNewVirtualMembersUnsealsEveryTypeWithNewVirtualMembers()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider()
+            .ApplyFixAllAsync(
+                new UnsealedConcreteClassAnalyzer(),
+                """
+                public class Standalone { }
+                public class Virtual { public virtual void M() { } }
+                """,
+                "SEAL0001.Unseal.NewVirtualMembers", ct: Ct);
+
+        Assert.Equal("""
+            public class Standalone { }
+            // unsealed
+            public class Virtual { public virtual void M() { } }
+            """, actual);
+    }
+
+    [Theory]
     [InlineData("class Foo { }", "sealed class Foo { }")]
     [InlineData("internal class Foo { }", "internal sealed class Foo { }")]
     [InlineData("public class Foo { }", "public sealed class Foo { }")]
