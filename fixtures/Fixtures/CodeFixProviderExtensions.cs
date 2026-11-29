@@ -63,6 +63,17 @@ public static class CodeFixProviderExtensions
         return await provider.RegisterAsync(document, diagnostics.Single(), ct).ConfigureAwait(false);
     }
 
+    public static async Task<ImmutableArray<CodeAction>> GetCodeActionsAsync(
+        this CodeFixProvider provider, DiagnosticAnalyzer analyzer, string source, string typeName, Ct ct)
+    {
+        using var workspace = new AdhocWorkspace();
+        var document = workspace.CreateDocument(source);
+        var diagnostics = await document.GetAnalyzerDiagnosticsAsync(analyzer, ct).ConfigureAwait(false);
+        var diagnostic = diagnostics.Single(
+            candidate => candidate.GetMessage(System.Globalization.CultureInfo.InvariantCulture).Contains($"'{typeName}'", StringComparison.Ordinal));
+        return await provider.RegisterAsync(document, diagnostic, ct).ConfigureAwait(false);
+    }
+
     private static async Task<CodeAction> GetActionAsync(
         this CodeFixProvider provider,
         Document document,
