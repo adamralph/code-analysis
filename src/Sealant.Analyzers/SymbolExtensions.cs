@@ -215,6 +215,32 @@ internal static class SymbolExtensions
             _ => Accessibility.Private,
         };
 
+    public static bool HasNewVirtualMembers(this INamedTypeSymbol type)
+    {
+        foreach (var member in type.GetMembers())
+        {
+            if (member.IsImplicitlyDeclared)
+            {
+                continue;
+            }
+
+            switch (member)
+            {
+                case IMethodSymbol { MethodKind: MethodKind.Ordinary } method when IsNewVirtual(method):
+                case IPropertySymbol property when IsNewVirtual(property.GetMethod) || IsNewVirtual(property.SetMethod):
+                case IEventSymbol @event when IsNewVirtual(@event.AddMethod) || IsNewVirtual(@event.RemoveMethod):
+                    return true;
+
+                default:
+                    break;
+            }
+        }
+
+        return false;
+
+        static bool IsNewVirtual(IMethodSymbol? method) => method is { IsVirtual: true, IsOverride: false };
+    }
+
     public static bool HasUnsealedComment(this ISymbol symbol, Ct ct)
     {
         foreach (var reference in symbol.DeclaringSyntaxReferences)
