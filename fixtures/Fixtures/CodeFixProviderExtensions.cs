@@ -69,8 +69,8 @@ public static class CodeFixProviderExtensions
         using var workspace = new AdhocWorkspace();
         var document = workspace.CreateDocument(source);
         var diagnostics = await document.GetAnalyzerDiagnosticsAsync(analyzer, ct).ConfigureAwait(false);
-        var diagnostic = diagnostics.Single(
-            candidate => candidate.GetMessage(System.Globalization.CultureInfo.InvariantCulture).Contains($"'{typeName}'", StringComparison.Ordinal));
+        var text = await document.GetTextAsync(ct).ConfigureAwait(false);
+        var diagnostic = diagnostics.Single(candidate => text.ToString(candidate.Location.SourceSpan) == typeName);
         return await provider.RegisterAsync(document, diagnostic, ct).ConfigureAwait(false);
     }
 
