@@ -64,6 +64,66 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     }
 
     [Fact]
+    public static async Task RegistersOnlyNewVirtualMembersUnsealActionWhenNewVirtualMemberIsInAnotherPartialPart()
+    {
+        var actions = await new UnsealedConcreteClassCodeFixProvider()
+            .GetCodeActionsAsync(
+                new UnsealedConcreteClassAnalyzer(),
+                "public partial class Foo { } public partial class Foo { public virtual void M() { } }",
+                ct: Ct);
+
+        var action = Assert.Single(actions);
+        Assert.Equal("Mark as unsealed (has new virtual members)", action.Title);
+        Assert.Equal("SEAL0001.Unseal.NewVirtualMembers", action.EquivalenceKey);
+    }
+
+    [Fact]
+    public static async Task RegistersOnlyNewVirtualMembersUnsealActionWhenMemberHidesBaseMemberWithNewVirtual()
+    {
+        var actions = await new UnsealedConcreteClassCodeFixProvider()
+            .GetCodeActionsAsync(
+                new UnsealedConcreteClassAnalyzer(),
+                "public class Base { public void M() { } } public class Foo : Base { public new virtual void M() { } }",
+                "Foo",
+                ct: Ct);
+
+        var action = Assert.Single(actions);
+        Assert.Equal("Mark as unsealed (has new virtual members)", action.Title);
+        Assert.Equal("SEAL0001.Unseal.NewVirtualMembers", action.EquivalenceKey);
+    }
+
+    [Fact]
+    public static async Task RegistersSealAndUnsealActionsWhenMemberIsSealedOverride()
+    {
+        var actions = await new UnsealedConcreteClassCodeFixProvider()
+            .GetCodeActionsAsync(
+                new UnsealedConcreteClassAnalyzer(),
+                "public class Base { public virtual void M() { } } public class Foo : Base { public sealed override void M() { } }",
+                "Foo",
+                ct: Ct);
+
+        Assert.Equal(2, actions.Length);
+        Assert.Equal("Seal type", actions[0].Title);
+        Assert.Equal("SEAL0001.Seal", actions[0].EquivalenceKey);
+        Assert.Equal("Mark as unsealed", actions[1].Title);
+        Assert.Equal("SEAL0001.Unseal", actions[1].EquivalenceKey);
+    }
+
+    [Fact]
+    public static async Task RegistersOnlyNewVirtualMembersUnsealActionWhenMemberIsProtectedVirtual()
+    {
+        var actions = await new UnsealedConcreteClassCodeFixProvider()
+            .GetCodeActionsAsync(
+                new UnsealedConcreteClassAnalyzer(),
+                "public class Foo { protected virtual void M() { } }",
+                ct: Ct);
+
+        var action = Assert.Single(actions);
+        Assert.Equal("Mark as unsealed (has new virtual members)", action.Title);
+        Assert.Equal("SEAL0001.Unseal.NewVirtualMembers", action.EquivalenceKey);
+    }
+
+    [Fact]
     public static async Task RegistersSealAndUnsealActionsWhenTypeOnlyOverridesMembers()
     {
         var actions = await new UnsealedConcreteClassCodeFixProvider()
