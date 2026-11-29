@@ -429,6 +429,61 @@ public static class UnsealedConcreteClassAnalyzerTests
     }
 
     [Fact]
+    public static async Task TopLevelStatementsWithGeneratedPartialProgramAreNotReported()
+    {
+        var diagnostics = await new UnsealedConcreteClassAnalyzer().GetDiagnosticsAsync(
+            [
+                ("using System;\nConsole.WriteLine(\"hello\");", "Program.cs"),
+                ("public partial class Program { }", "Program.g.cs"),
+            ], outputKind: OutputKind.ConsoleApplication, ct: Ct);
+
+        Assert.Empty(diagnostics);
+    }
+
+    [Fact]
+    public static async Task TopLevelStatementsWithPartialProgramAreReportedAtTheDeclaration()
+    {
+        var diagnostics = await new UnsealedConcreteClassAnalyzer().GetDiagnosticsAsync(
+            [
+                ("using System;\nConsole.WriteLine(\"hello\");", "Program.cs"),
+                ("public partial class Program { }", "Test.cs"),
+            ], outputKind: OutputKind.ConsoleApplication, ct: Ct);
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal("Test.cs", diagnostic.Location.SourceTree?.FilePath);
+        var linePosition = diagnostic.Location.GetLineSpan().StartLinePosition;
+        Assert.Equal(0, linePosition.Line);
+        Assert.Equal("public partial class Program { }".IndexOf("Program", StringComparison.Ordinal), linePosition.Character);
+    }
+
+    [Fact]
+    public static async Task TopLevelStatementsWithPartialProgramSelectedAccessibilityIsReported()
+    {
+        var diagnostics = await new UnsealedConcreteClassAnalyzer().GetDiagnosticsAsync(
+            [
+                ("using System;\nConsole.WriteLine(\"hello\");", "Program.cs"),
+                ("internal partial class Program { }", "Test.cs"),
+            ], outputKind: OutputKind.ConsoleApplication,
+            editorConfig: [("Test.cs", "sealant.SEAL0001.visibilities", "internal")], ct: Ct);
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal("SEAL0001", diagnostic.Id);
+    }
+
+    [Fact]
+    public static async Task TopLevelStatementsWithPartialProgramUnselectedAccessibilityIsNotReported()
+    {
+        var diagnostics = await new UnsealedConcreteClassAnalyzer().GetDiagnosticsAsync(
+            [
+                ("using System;\nConsole.WriteLine(\"hello\");", "Program.cs"),
+                ("public partial class Program { }", "Test.cs"),
+            ], outputKind: OutputKind.ConsoleApplication,
+            editorConfig: [("Test.cs", "sealant.SEAL0001.visibilities", "internal")], ct: Ct);
+
+        Assert.Empty(diagnostics);
+    }
+
+    [Fact]
     public static async Task GeneratedFileIsNotReported()
     {
         var diagnostics = await AnalyzeAsync("public class Foo { }", "Test.g.cs");
