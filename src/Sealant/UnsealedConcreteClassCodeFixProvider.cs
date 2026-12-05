@@ -55,16 +55,16 @@ internal sealed class UnsealedConcreteClassCodeFixProvider : CodeFixProvider
 
         if (derivedTypes.Any())
         {
-            Register("Mark as unsealed (has derived types)", "Unseal.DerivedTypes", Unseal);
+            Register("Mark class as unsealed (has derived classes)", "Unseal.DerivedTypes", Unseal);
         }
         else if (type.HasNewVirtualMembers())
         {
-            Register("Mark as unsealed (has new virtual members)", "Unseal.NewVirtualMembers", Unseal);
+            Register("Mark class as unsealed (has new virtual members)", "Unseal.NewVirtualMembers", Unseal);
         }
         else
         {
-            Register("Seal type", "Seal", Seal);
-            Register("Mark as unsealed", "Unseal", Unseal);
+            Register("Seal class", "Seal", Seal);
+            Register("Mark class as unsealed", "Unseal", Unseal);
         }
     }
 

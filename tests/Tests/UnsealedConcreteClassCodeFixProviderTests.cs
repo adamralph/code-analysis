@@ -16,9 +16,9 @@ public static class UnsealedConcreteClassCodeFixProviderTests
             .GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(), "public class Foo { }", ct: Ct);
 
         Assert.Equal(2, actions.Length);
-        Assert.Equal("Seal type", actions[0].Title);
+        Assert.Equal("Seal class", actions[0].Title);
         Assert.Equal("SEAL0001.Seal", actions[0].EquivalenceKey);
-        Assert.Equal("Mark as unsealed", actions[1].Title);
+        Assert.Equal("Mark class as unsealed", actions[1].Title);
         Assert.Equal("SEAL0001.Unseal", actions[1].EquivalenceKey);
     }
 
@@ -31,7 +31,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
                 "public class Base { } public sealed class Derived : Base { }", ct: Ct);
 
         var action = Assert.Single(actions);
-        Assert.Equal("Mark as unsealed (has derived types)", action.Title);
+        Assert.Equal("Mark class as unsealed (has derived classes)", action.Title);
         Assert.Equal("SEAL0001.Unseal.DerivedTypes", action.EquivalenceKey);
     }
 
@@ -44,7 +44,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
                 "public class Base<T> { } public sealed class Derived : Base<int> { }", ct: Ct);
 
         var action = Assert.Single(actions);
-        Assert.Equal("Mark as unsealed (has derived types)", action.Title);
+        Assert.Equal("Mark class as unsealed (has derived classes)", action.Title);
         Assert.Equal("SEAL0001.Unseal.DerivedTypes", action.EquivalenceKey);
     }
 
@@ -59,7 +59,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
             .GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(), source, ct: Ct);
 
         var action = Assert.Single(actions);
-        Assert.Equal("Mark as unsealed (has new virtual members)", action.Title);
+        Assert.Equal("Mark class as unsealed (has new virtual members)", action.Title);
         Assert.Equal("SEAL0001.Unseal.NewVirtualMembers", action.EquivalenceKey);
     }
 
@@ -73,7 +73,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
                 ct: Ct);
 
         var action = Assert.Single(actions);
-        Assert.Equal("Mark as unsealed (has new virtual members)", action.Title);
+        Assert.Equal("Mark class as unsealed (has new virtual members)", action.Title);
         Assert.Equal("SEAL0001.Unseal.NewVirtualMembers", action.EquivalenceKey);
     }
 
@@ -88,7 +88,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
                 ct: Ct);
 
         var action = Assert.Single(actions);
-        Assert.Equal("Mark as unsealed (has new virtual members)", action.Title);
+        Assert.Equal("Mark class as unsealed (has new virtual members)", action.Title);
         Assert.Equal("SEAL0001.Unseal.NewVirtualMembers", action.EquivalenceKey);
     }
 
@@ -103,9 +103,9 @@ public static class UnsealedConcreteClassCodeFixProviderTests
                 ct: Ct);
 
         Assert.Equal(2, actions.Length);
-        Assert.Equal("Seal type", actions[0].Title);
+        Assert.Equal("Seal class", actions[0].Title);
         Assert.Equal("SEAL0001.Seal", actions[0].EquivalenceKey);
-        Assert.Equal("Mark as unsealed", actions[1].Title);
+        Assert.Equal("Mark class as unsealed", actions[1].Title);
         Assert.Equal("SEAL0001.Unseal", actions[1].EquivalenceKey);
     }
 
@@ -119,7 +119,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
                 ct: Ct);
 
         var action = Assert.Single(actions);
-        Assert.Equal("Mark as unsealed (has new virtual members)", action.Title);
+        Assert.Equal("Mark class as unsealed (has new virtual members)", action.Title);
         Assert.Equal("SEAL0001.Unseal.NewVirtualMembers", action.EquivalenceKey);
     }
 
@@ -132,8 +132,8 @@ public static class UnsealedConcreteClassCodeFixProviderTests
                 """public class Foo { public override string ToString() => ""; }""", ct: Ct);
 
         Assert.Equal(2, actions.Length);
-        Assert.Equal("Seal type", actions[0].Title);
-        Assert.Equal("Mark as unsealed", actions[1].Title);
+        Assert.Equal("Seal class", actions[0].Title);
+        Assert.Equal("Mark class as unsealed", actions[1].Title);
     }
 
     [Fact]
