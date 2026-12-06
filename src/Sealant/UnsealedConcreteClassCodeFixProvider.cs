@@ -97,10 +97,11 @@ internal sealed class UnsealedConcreteClassCodeFixProvider : CodeFixProvider
             nextToken = modifier;
         }
 
-        var indentation = nextToken.LeadingTrivia.GetTrailingWhitespace();
-        var trivia = nextToken.LeadingTrivia.Take(nextToken.LeadingTrivia.Count - indentation.Count).ToList();
-        var endOfLine = declaration.SyntaxTree.GetEndOfLine(ct);
         var nextTokenStartsLine = nextToken.StartsLine();
+        var nextTokenIndentation = nextToken.LeadingTrivia.GetTrailingWhitespace();
+        var indentation = nextTokenStartsLine ? nextTokenIndentation : declaration.SyntaxTree.GetLineIndentation(nextToken.SpanStart, ct);
+        var trivia = nextToken.LeadingTrivia.Take(nextToken.LeadingTrivia.Count - nextTokenIndentation.Count).ToList();
+        var endOfLine = declaration.SyntaxTree.GetEndOfLine(ct);
 
         if (!nextTokenStartsLine)
         {

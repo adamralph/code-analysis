@@ -535,4 +535,114 @@ public static class UnsealedConcreteClassCodeFixProviderTests
             public partial class Program { }
             """, actual);
     }
+
+    [Fact]
+    public static async Task UnsealsDerivedTypeThatDoesNotStartItsLineInsideNamespaceWithSpaces()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(),
+            "namespace Ns\n{\n    public class Out { public class N1 { } public class N2 : N1 { } }\n}", "SEAL0001.Unseal.DerivedTypes", ct: Ct);
+
+        Assert.Equal(
+            "namespace Ns\n{\n    public class Out {\n    // unsealed\n    public class N1 { } public class N2 : N1 { } }\n}", actual);
+    }
+
+    [Fact]
+    public static async Task UnsealsDerivedTypeThatDoesNotStartItsLineInsideNamespaceWithTabs()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(),
+            "namespace Ns\n{\n\tpublic class Out { public class N1 { } public class N2 : N1 { } }\n}", "SEAL0001.Unseal.DerivedTypes", ct: Ct);
+
+        Assert.Equal(
+            "namespace Ns\n{\n\tpublic class Out {\n\t// unsealed\n\tpublic class N1 { } public class N2 : N1 { } }\n}", actual);
+    }
+
+    [Fact]
+    public static async Task FixAllDerivedTypesUnsealsDerivedTypeThatDoesNotStartItsLineInsideNamespaceWithSpaces()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            "namespace Ns\n{\n    public class Out { public class N1 { } public class N2 : N1 { } }\n}", "SEAL0001.Unseal.DerivedTypes", ct: Ct);
+
+        Assert.Equal(
+            "namespace Ns\n{\n    public class Out {\n    // unsealed\n    public class N1 { } public class N2 : N1 { } }\n}", actual);
+    }
+
+    [Fact]
+    public static async Task FixAllDerivedTypesUnsealsDerivedTypeThatDoesNotStartItsLineInsideNamespaceWithTabs()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            "namespace Ns\n{\n\tpublic class Out { public class N1 { } public class N2 : N1 { } }\n}", "SEAL0001.Unseal.DerivedTypes", ct: Ct);
+
+        Assert.Equal(
+            "namespace Ns\n{\n\tpublic class Out {\n\t// unsealed\n\tpublic class N1 { } public class N2 : N1 { } }\n}", actual);
+    }
+
+    [Fact]
+    public static async Task UnsealsTypeWithAttributeOnTheSameLineInsideNamespaceWithSpaces()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(),
+            "namespace Ns\n{\n    [System.Obsolete] public class M10 { }\n}", "SEAL0001.Unseal", ct: Ct);
+
+        Assert.Equal(
+            "namespace Ns\n{\n    [System.Obsolete]\n    // unsealed\n    public class M10 { }\n}", actual);
+    }
+
+    [Fact]
+    public static async Task UnsealsTypeWithAttributeOnTheSameLineInsideNamespaceWithTabs()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(),
+            "namespace Ns\n{\n\t[System.Obsolete] public class M10 { }\n}", "SEAL0001.Unseal", ct: Ct);
+
+        Assert.Equal(
+            "namespace Ns\n{\n\t[System.Obsolete]\n\t// unsealed\n\tpublic class M10 { }\n}", actual);
+    }
+
+    [Fact]
+    public static async Task FixAllUnsealsTypeWithAttributeOnTheSameLineInsideNamespaceWithSpaces()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            "namespace Ns\n{\n    [System.Obsolete] public class M10 { }\n}", "SEAL0001.Unseal", ct: Ct);
+
+        Assert.Equal(
+            "namespace Ns\n{\n    [System.Obsolete]\n    // unsealed\n    public class M10 { }\n}", actual);
+    }
+
+    [Fact]
+    public static async Task FixAllUnsealsTypeWithAttributeOnTheSameLineInsideNamespaceWithTabs()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            "namespace Ns\n{\n\t[System.Obsolete] public class M10 { }\n}", "SEAL0001.Unseal", ct: Ct);
+
+        Assert.Equal(
+            "namespace Ns\n{\n\t[System.Obsolete]\n\t// unsealed\n\tpublic class M10 { }\n}", actual);
+    }
+
+    [Fact]
+    public static async Task UnsealsTypeWithEarlierAttributeOnAnotherLine()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(),
+            "namespace Ns\n{\n    [System.Obsolete]\n        [System.Serializable] public class C { }\n}", "SEAL0001.Unseal", ct: Ct);
+
+        Assert.Equal(
+            "namespace Ns\n{\n    [System.Obsolete]\n        [System.Serializable]\n        // unsealed\n        public class C { }\n}", actual);
+    }
+
+    [Fact]
+    public static async Task FixAllUnsealsTypeWithEarlierAttributeOnAnotherLine()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            "namespace Ns\n{\n    [System.Obsolete]\n        [System.Serializable] public class C { }\n}", "SEAL0001.Unseal", ct: Ct);
+
+        Assert.Equal(
+            "namespace Ns\n{\n    [System.Obsolete]\n        [System.Serializable]\n        // unsealed\n        public class C { }\n}", actual);
+    }
+
+    [Fact]
+    public static async Task UnsealsDerivedTypeThatStartsItsLineKeepsItsIndentation()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(),
+            "namespace Ns\n{\n    public class Out\n    {\n        public class N1 { }\n        public class N2 : N1 { }\n    }\n}", "SEAL0001.Unseal.DerivedTypes", ct: Ct);
+
+        Assert.Equal(
+            "namespace Ns\n{\n    public class Out\n    {\n        // unsealed\n        public class N1 { }\n        public class N2 : N1 { }\n    }\n}", actual);
+    }
 }

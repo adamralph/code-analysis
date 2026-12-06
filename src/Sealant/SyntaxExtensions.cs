@@ -52,6 +52,12 @@ internal static class SyntaxExtensions
         return previous.IsKind(SyntaxKind.None) || previous.TrailingTrivia.ContainsEndOfLine();
     }
 
+    public static SyntaxTriviaList GetLineIndentation(this SyntaxTree tree, int position, Ct ct)
+    {
+        var text = tree.GetText(ct).Lines.GetLineFromPosition(position).ToString();
+        return SyntaxFactory.ParseLeadingTrivia(text.Substring(0, text.Length - text.TrimStart().Length));
+    }
+
     private static bool ContainsEndOfLine(this SyntaxTriviaList trivia)
     {
         foreach (var item in trivia)
