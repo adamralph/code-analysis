@@ -5,7 +5,7 @@ namespace Sealant;
 
 internal static class SyntaxExtensions
 {
-    public static string GetNewLine(this SyntaxTree tree, Ct ct)
+    public static SyntaxTrivia GetEndOfLine(this SyntaxTree tree, Ct ct)
     {
         foreach (var trivia in tree.GetRoot(ct).DescendantTrivia())
         {
@@ -13,22 +13,33 @@ internal static class SyntaxExtensions
 
             if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
             {
-                return trivia.ToString();
+                return trivia;
             }
         }
 
-        return "\n";
+        return SyntaxFactory.EndOfLine("\n");
     }
 
     public static bool HasEndOfLineBetween(this SyntaxToken first, SyntaxToken second) =>
         first.TrailingTrivia.ContainsEndOfLine() || second.LeadingTrivia.ContainsEndOfLine();
 
-    public static SyntaxTrivia? GetTrailingWhitespace(this SyntaxTriviaList triviaList) =>
-        triviaList.Count > 0 &&
-        triviaList[triviaList.Count - 1] is var lastTrivia &&
-        lastTrivia.IsKind(SyntaxKind.WhitespaceTrivia)
-            ? lastTrivia
-            : null;
+    public static SyntaxTriviaList GetTrailingWhitespace(this SyntaxTriviaList triviaList) =>
+        SyntaxFactory.TriviaList(triviaList.Skip(triviaList.GetTrailingWhitespaceStart()));
+
+    public static SyntaxToken TrimTrailingWhitespace(this SyntaxToken token) =>
+        token.WithTrailingTrivia(token.TrailingTrivia.Take(token.TrailingTrivia.GetTrailingWhitespaceStart()));
+
+    private static int GetTrailingWhitespaceStart(this SyntaxTriviaList triviaList)
+    {
+        var start = triviaList.Count;
+
+        while (start > 0 && triviaList[start - 1].IsKind(SyntaxKind.WhitespaceTrivia))
+        {
+            start--;
+        }
+
+        return start;
+    }
 
     public static bool StartsLine(this SyntaxToken token)
     {

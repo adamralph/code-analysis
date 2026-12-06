@@ -13,8 +13,6 @@ namespace Sealant;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(UnsealedConcreteClassCodeFixProvider)), Shared]
 internal sealed class UnsealedConcreteClassCodeFixProvider : CodeFixProvider
 {
-    private const string UnsealedComment = "// unsealed";
-
     public override ImmutableArray<string> FixableDiagnosticIds { get; } =
         ImmutableArray.Create(UnsealedConcreteClassAnalyzer.Rule.Id);
 
@@ -45,11 +43,11 @@ internal sealed class UnsealedConcreteClassCodeFixProvider : CodeFixProvider
         var derivedTypes = await SymbolFinder.FindDerivedClassesAsync(
             type, context.Document.Project.Solution, transitive: false, cancellationToken: context.CancellationToken).ConfigureAwait(false);
 
-        void Register(string title, string key, Func<TypeDeclarationSyntax, Ct, TypeDeclarationSyntax> fix) =>
+        void Register(string title, string key, Func<SyntaxNode, TypeDeclarationSyntax, Ct, SyntaxNode> fix) =>
             context.RegisterCodeFix(
                 CodeAction.Create(
                     title,
-                    ct => Task.FromResult(context.Document.WithSyntaxRoot(root.ReplaceNode(declaration, fix(declaration, ct)))),
+                    ct => Task.FromResult(context.Document.WithSyntaxRoot(fix(root, declaration, ct))),
                     $"{UnsealedConcreteClassAnalyzer.Rule.Id}.{key}"),
                 context.Diagnostics);
 
@@ -68,25 +66,27 @@ internal sealed class UnsealedConcreteClassCodeFixProvider : CodeFixProvider
         }
     }
 
-    private static TypeDeclarationSyntax Seal(TypeDeclarationSyntax declaration, Ct _)
+    private static SyntaxNode Seal(SyntaxNode root, TypeDeclarationSyntax declaration, Ct _)
     {
-        var (insertionIndex, nextToken) = GetInsertionPoint(declaration);
-        var sealedToken = SyntaxFactory.Token(SyntaxKind.SealedKeyword).WithTrailingTrivia(SyntaxFactory.Space);
+        var (nextToken, nextTokenIndex) = GetInsertionPoint(declaration);
+        var @sealed = SyntaxFactory.Token(SyntaxKind.SealedKeyword).WithTrailingTrivia(SyntaxFactory.Space);
+        var newDeclaration = declaration;
 
-        if (insertionIndex == 0)
+        if (nextTokenIndex == 0)
         {
-            declaration = declaration.ReplaceToken(nextToken, nextToken.WithLeadingTrivia(default(SyntaxTriviaList)));
-            sealedToken = sealedToken.WithLeadingTrivia(nextToken.LeadingTrivia);
+            @sealed = @sealed.WithLeadingTrivia(nextToken.LeadingTrivia);
+            newDeclaration = declaration.ReplaceToken(nextToken, nextToken.WithLeadingTrivia(SyntaxTriviaList.Empty));
         }
 
-        return declaration.WithModifiers(declaration.Modifiers.Insert(insertionIndex, sealedToken));
+        return root.ReplaceNode(
+            declaration, newDeclaration.WithModifiers(newDeclaration.Modifiers.Insert(nextTokenIndex, @sealed)));
     }
 
-    private static TypeDeclarationSyntax Unseal(TypeDeclarationSyntax declaration, Ct ct)
+    private static SyntaxNode Unseal(SyntaxNode root, TypeDeclarationSyntax declaration, Ct ct)
     {
-        var (insertionIndex, nextToken) = GetInsertionPoint(declaration);
+        var (nextToken, nextTokenIndex) = GetInsertionPoint(declaration);
 
-        for (var i = insertionIndex - 1; i >= 0; i--)
+        for (var i = nextTokenIndex - 1; i >= 0; i--)
         {
             var modifier = declaration.Modifiers[i];
             if (modifier.HasEndOfLineBetween(nextToken))
@@ -97,47 +97,41 @@ internal sealed class UnsealedConcreteClassCodeFixProvider : CodeFixProvider
             nextToken = modifier;
         }
 
-        var newLine = declaration.SyntaxTree.GetNewLine(ct);
         var indentation = nextToken.LeadingTrivia.GetTrailingWhitespace();
-        var trivia = new List<SyntaxTrivia>();
+        var trivia = nextToken.LeadingTrivia.Take(nextToken.LeadingTrivia.Count - indentation.Count).ToList();
+        var endOfLine = declaration.SyntaxTree.GetEndOfLine(ct);
+        var nextTokenStartsLine = nextToken.StartsLine();
 
-        for (var i = 0; i < nextToken.LeadingTrivia.Count - (indentation.HasValue ? 1 : 0); i++)
+        if (!nextTokenStartsLine)
         {
-            trivia.Add(nextToken.LeadingTrivia[i]);
+            trivia.Add(endOfLine);
         }
 
-        if (!nextToken.StartsLine())
-        {
-            trivia.Add(SyntaxFactory.EndOfLine(newLine));
-        }
+        trivia.AddRange(indentation);
+        trivia.Add(SyntaxFactory.Comment("// unsealed"));
+        trivia.Add(endOfLine);
+        trivia.AddRange(indentation);
 
-        if (indentation.HasValue)
-        {
-            trivia.Add(indentation.Value);
-        }
-
-        trivia.Add(SyntaxFactory.Comment(UnsealedComment));
-        trivia.Add(SyntaxFactory.EndOfLine(newLine));
-
-        if (indentation.HasValue)
-        {
-            trivia.Add(indentation.Value);
-        }
-
-        return declaration.ReplaceToken(nextToken, nextToken.WithLeadingTrivia(SyntaxFactory.TriviaList(trivia)));
+        return nextTokenStartsLine
+            ? root.ReplaceToken(nextToken, nextToken.WithLeadingTrivia(SyntaxFactory.TriviaList(trivia)))
+            : root.ReplaceTokens(
+                [nextToken, nextToken.GetPreviousToken()],
+                (original, _) => original == nextToken
+                    ? nextToken.WithLeadingTrivia(SyntaxFactory.TriviaList(trivia))
+                    : original.TrimTrailingWhitespace());
     }
 
-    private static (int ModifiersIndex, SyntaxToken NextToken) GetInsertionPoint(TypeDeclarationSyntax declaration)
+    private static (SyntaxToken NextToken, int NextTokenIndex) GetInsertionPoint(TypeDeclarationSyntax declaration)
     {
         for (var i = 0; i < declaration.Modifiers.Count; i++)
         {
             if (declaration.Modifiers[i].IsKind(SyntaxKind.UnsafeKeyword) ||
                 declaration.Modifiers[i].IsKind(SyntaxKind.PartialKeyword))
             {
-                return (i, declaration.Modifiers[i]);
+                return (declaration.Modifiers[i], i);
             }
         }
 
-        return (declaration.Modifiers.Count, declaration.Keyword);
+        return (declaration.Keyword, declaration.Modifiers.Count);
     }
 }
