@@ -24,7 +24,9 @@ internal static class VisibilitiesExtensions
             ["internal"] = Visibilities.Internal,
             ["private"] = Visibilities.Private,
             ["protected internal"] = Visibilities.ProtectedOrInternal,
+            ["internal protected"] = Visibilities.ProtectedOrInternal,
             ["private protected"] = Visibilities.ProtectedAndInternal,
+            ["protected private"] = Visibilities.ProtectedAndInternal,
             ["file"] = Visibilities.File,
             ["all"] = Visibilities.All,
         };
@@ -42,7 +44,10 @@ internal static class VisibilitiesExtensions
 
             foreach (var value in optionCsv.Split(','))
             {
-                if (!VisibilitiesByEntry.TryGetValue(value.Trim(), out var visibility))
+                // an empty separator splits on any whitespace: https://learn.microsoft.com/dotnet/api/system.string.split
+                var entry = string.Join(" ", value.Split(Array.Empty<char>(), StringSplitOptions.RemoveEmptyEntries));
+
+                if (!VisibilitiesByEntry.TryGetValue(entry, out var visibility))
                 {
                     return Visibilities.All;
                 }
