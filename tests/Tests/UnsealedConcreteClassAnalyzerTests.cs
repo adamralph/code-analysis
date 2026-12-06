@@ -688,6 +688,12 @@ public static class UnsealedConcreteClassAnalyzerTests
     [InlineData(" public ,  internal ", "internal class Foo { }")]
     [InlineData("public, unknown", "internal class Foo { }")]
     [InlineData("public, all", "internal class Foo { }")]
+    [InlineData("internal protected", "public sealed class Outer { protected internal class Foo { } }")]
+    [InlineData("protected private", "public sealed class Outer { private protected class Foo { } }")]
+    [InlineData("protected  internal", "public sealed class Outer { protected internal class Foo { } }")]
+    [InlineData("private\tprotected", "public sealed class Outer { private protected class Foo { } }")]
+    [InlineData("public, internal protected", "public sealed class Outer { protected internal class Foo { } }")]
+    [InlineData("Public, PROTECTED Private", "public sealed class Outer { private protected class Foo { } }")]
     public static async Task SelectedAccessibilityIsReported(string visibilities, string source)
     {
         var diagnostics = await AnalyzeAsync(source, visibilities: visibilities);
@@ -725,6 +731,14 @@ public static class UnsealedConcreteClassAnalyzerTests
     [InlineData("file", "file static class Outer { class Foo { } }")]
     [InlineData("file", "file static class Outer { private sealed class Middle { public class Foo { } } }")]
     [InlineData("file", "file static class Outer { public sealed class Middle { class Foo { } } }")]
+    [InlineData("internal protected", "internal class Foo { }")]
+    [InlineData("protected private", "internal class Foo { }")]
+    [InlineData("protected  internal", "internal class Foo { }")]
+    [InlineData("private\tprotected", "internal class Foo { }")]
+    [InlineData("public, internal protected", "internal class Foo { }")]
+    [InlineData("Public, PROTECTED Private", "internal class Foo { }")]
+    [InlineData("internal protected", "public sealed class Outer { private protected class Foo { } }")]
+    [InlineData("protected private", "public sealed class Outer { protected internal class Foo { } }")]
     public static async Task UnselectedAccessibilityIsNotReported(string visibilities, string source)
     {
         var diagnostics = await AnalyzeAsync(source, visibilities: visibilities);
