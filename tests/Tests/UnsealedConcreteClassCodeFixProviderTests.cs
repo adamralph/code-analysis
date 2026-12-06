@@ -192,6 +192,21 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [InlineData(
         "sealed class Outer { public new class Inner { } }",
         "sealed class Outer { public new sealed class Inner { } }")]
+    [InlineData(
+        "public sealed class Out { public class N1 { } public class N2 : N1 { } }",
+        "public sealed class Out { public class N1 { } public sealed class N2 : N1 { } }")]
+    [InlineData(
+        "[System.Obsolete] public class Foo { }",
+        "[System.Obsolete] public sealed class Foo { }")]
+    [InlineData(
+        "sealed class Out { unsafe class Inner { } }",
+        "sealed class Out { sealed unsafe class Inner { } }")]
+    [InlineData(
+        "sealed class Out { partial class Inner { } }",
+        "sealed class Out { sealed partial class Inner { } }")]
+    [InlineData(
+        "sealed class Out { [System.Obsolete] unsafe class Inner { } }",
+        "sealed class Out { [System.Obsolete] sealed unsafe class Inner { } }")]
     public static async Task SealsTypeWithoutDerivedTypes(string source, string expected)
     {
         var actual = await new UnsealedConcreteClassCodeFixProvider()
@@ -318,9 +333,6 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [InlineData(
         "public partial class Foo { } public partial class Foo { }",
         "// unsealed\npublic partial class Foo { } public partial class Foo { }")]
-    [InlineData(
-        "sealed class Outer { public class Inner { } }",
-        "sealed class Outer { \n// unsealed\npublic class Inner { } }")]
     public static async Task UnsealsTypeWithoutDerivedTypes(string source, string expected)
     {
         var actual = await new UnsealedConcreteClassCodeFixProvider()
@@ -381,6 +393,110 @@ public static class UnsealedConcreteClassCodeFixProviderTests
                 "SEAL0001.Unseal.DerivedTypes", ct: Ct);
 
         Assert.Equal("// unsealed\npublic class Base { } public class Derived : Base { }", actual);
+    }
+
+    [Fact]
+    public static async Task UnsealsDerivedTypeThatDoesNotStartItsLine()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(),
+            "public class Out { public class N1 { } public class N2 : N1 { } }", "SEAL0001.Unseal.DerivedTypes", ct: Ct);
+
+        Assert.Equal(
+            "public class Out {\n// unsealed\npublic class N1 { } public class N2 : N1 { } }", actual);
+    }
+
+    [Fact]
+    public static async Task FixAllDerivedTypesUnsealsDerivedTypeThatDoesNotStartItsLine()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            "public class Out { public class N1 { } public class N2 : N1 { } }", "SEAL0001.Unseal.DerivedTypes", ct: Ct);
+
+        Assert.Equal(
+            "public class Out {\n// unsealed\npublic class N1 { } public class N2 : N1 { } }", actual);
+    }
+
+    [Fact]
+    public static async Task FixAllDerivedTypesUnsealsDerivedTypesThatDoNotStartTheirLine()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            "public class Out { public class N1 { } public class N2 : N1 { } public class N3 { } public class N4 : N3 { } }", "SEAL0001.Unseal.DerivedTypes", ct: Ct);
+
+        Assert.Equal(
+            "public class Out {\n// unsealed\npublic class N1 { } public class N2 : N1 { }\n// unsealed\npublic class N3 { } public class N4 : N3 { } }", actual);
+    }
+
+    [Fact]
+    public static async Task UnsealsAndSealsOneLineTypesWithoutTrailingWhitespace()
+    {
+        var provider = new UnsealedConcreteClassCodeFixProvider();
+        var analyzer = new UnsealedConcreteClassAnalyzer();
+
+        var unsealed = await provider.ApplyFixAsync(analyzer,
+            "public class Out { public class N1 { } public class N2 : N1 { } }", "SEAL0001.Unseal.DerivedTypes", ct: Ct);
+        var actual = await provider.ApplyFixAllAsync(analyzer, unsealed, "SEAL0001.Seal", ct: Ct);
+
+        Assert.Equal(
+            "public sealed class Out {\n// unsealed\npublic class N1 { } public sealed class N2 : N1 { } }", actual);
+    }
+
+    [Fact]
+    public static async Task UnsealsTypeWithAttributeOnTheSameLine()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(),
+            "[System.Obsolete] public class Foo { }", "SEAL0001.Unseal", ct: Ct);
+
+        Assert.Equal(
+            "[System.Obsolete]\n// unsealed\npublic class Foo { }", actual);
+    }
+
+    [Fact]
+    public static async Task UnsealsNestedTypeThatDoesNotStartItsLine()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(),
+            "sealed class Outer { public class Inner { } }", "SEAL0001.Unseal", ct: Ct);
+
+        Assert.Equal(
+            "sealed class Outer {\n// unsealed\npublic class Inner { } }", actual);
+    }
+
+    [Fact]
+    public static async Task UnsealsNestedTypeWithCommentOnTheSameLine()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(),
+            "sealed class Outer { /* c */ public class Inner { } }", "SEAL0001.Unseal", ct: Ct);
+
+        Assert.Equal(
+            "sealed class Outer { /* c */\n// unsealed\npublic class Inner { } }", actual);
+    }
+
+    [Fact]
+    public static async Task FixAllUnsealsNestedTypeWithCommentOnTheSameLine()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            "sealed class Outer { /* c */ public class Inner { } }", "SEAL0001.Unseal", ct: Ct);
+
+        Assert.Equal(
+            "sealed class Outer { /* c */\n// unsealed\npublic class Inner { } }", actual);
+    }
+
+    [Fact]
+    public static async Task UnsealsNestedTypeWithAttributeOnTheSameLine()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(),
+            "sealed class Outer { [System.Obsolete] public class Inner { } }", "SEAL0001.Unseal", ct: Ct);
+
+        Assert.Equal(
+            "sealed class Outer { [System.Obsolete]\n// unsealed\npublic class Inner { } }", actual);
+    }
+
+    [Fact]
+    public static async Task FixAllUnsealsTypeWithAttributeOnTheSameLine()
+    {
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            "[System.Obsolete] public class Foo { }", "SEAL0001.Unseal", ct: Ct);
+
+        Assert.Equal(
+            "[System.Obsolete]\n// unsealed\npublic class Foo { }", actual);
     }
 
     [Fact]
