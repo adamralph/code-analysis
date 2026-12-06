@@ -12,8 +12,8 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task RegistersSealAndUnsealActionsWhenTypeHasNoDerivedTypes()
     {
-        var actions = await new UnsealedConcreteClassCodeFixProvider()
-            .GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(), "public class Foo { }", ct: Ct);
+        var actions = await new UnsealedConcreteClassCodeFixProvider().GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(),
+            "public class Foo { }", ct: Ct);
 
         Assert.Equal(2, actions.Length);
         Assert.Equal("Seal class", actions[0].Title);
@@ -25,10 +25,8 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task RegistersOnlyDerivedTypesUnsealActionWhenTypeHasDerivedTypes()
     {
-        var actions = await new UnsealedConcreteClassCodeFixProvider()
-            .GetCodeActionsAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                "public class Base { } public sealed class Derived : Base { }", ct: Ct);
+        var actions = await new UnsealedConcreteClassCodeFixProvider().GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(),
+            "public class Base { } public sealed class Derived : Base { }", ct: Ct);
 
         var action = Assert.Single(actions);
         Assert.Equal("Mark class as unsealed (has derived classes)", action.Title);
@@ -38,10 +36,8 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task RegistersOnlyDerivedTypesUnsealActionWhenGenericTypeHasDerivedTypes()
     {
-        var actions = await new UnsealedConcreteClassCodeFixProvider()
-            .GetCodeActionsAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                "public class Base<T> { } public sealed class Derived : Base<int> { }", ct: Ct);
+        var actions = await new UnsealedConcreteClassCodeFixProvider().GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(),
+            "public class Base<T> { } public sealed class Derived : Base<int> { }", ct: Ct);
 
         var action = Assert.Single(actions);
         Assert.Equal("Mark class as unsealed (has derived classes)", action.Title);
@@ -55,8 +51,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [InlineData("public class Foo { public virtual event System.EventHandler? E; }")]
     public static async Task RegistersOnlyNewVirtualMembersUnsealActionWhenTypeHasNewVirtualMembers(string source)
     {
-        var actions = await new UnsealedConcreteClassCodeFixProvider()
-            .GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(), source, ct: Ct);
+        var actions = await new UnsealedConcreteClassCodeFixProvider().GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(), source, ct: Ct);
 
         var action = Assert.Single(actions);
         Assert.Equal("Mark class as unsealed (has new virtual members)", action.Title);
@@ -66,11 +61,8 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task RegistersOnlyNewVirtualMembersUnsealActionWhenNewVirtualMemberIsInAnotherPartialPart()
     {
-        var actions = await new UnsealedConcreteClassCodeFixProvider()
-            .GetCodeActionsAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                "public partial class Foo { } public partial class Foo { public virtual void M() { } }",
-                ct: Ct);
+        var actions = await new UnsealedConcreteClassCodeFixProvider().GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(),
+            "public partial class Foo { } public partial class Foo { public virtual void M() { } }", ct: Ct);
 
         var action = Assert.Single(actions);
         Assert.Equal("Mark class as unsealed (has new virtual members)", action.Title);
@@ -80,12 +72,9 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task RegistersOnlyNewVirtualMembersUnsealActionWhenMemberHidesBaseMemberWithNewVirtual()
     {
-        var actions = await new UnsealedConcreteClassCodeFixProvider()
-            .GetCodeActionsAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                "public class Base { public void M() { } } public class Foo : Base { public new virtual void M() { } }",
-                "Foo",
-                ct: Ct);
+        var actions = await new UnsealedConcreteClassCodeFixProvider().GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(),
+            "public class Base { public void M() { } } public class Foo : Base { public new virtual void M() { } }",
+            "Foo", ct: Ct);
 
         var action = Assert.Single(actions);
         Assert.Equal("Mark class as unsealed (has new virtual members)", action.Title);
@@ -95,12 +84,9 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task RegistersSealAndUnsealActionsWhenMemberIsSealedOverride()
     {
-        var actions = await new UnsealedConcreteClassCodeFixProvider()
-            .GetCodeActionsAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                "public class Base { public virtual void M() { } } public class Foo : Base { public sealed override void M() { } }",
-                "Foo",
-                ct: Ct);
+        var actions = await new UnsealedConcreteClassCodeFixProvider().GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(),
+            "public class Base { public virtual void M() { } } public class Foo : Base { public sealed override void M() { } }",
+            "Foo", ct: Ct);
 
         Assert.Equal(2, actions.Length);
         Assert.Equal("Seal class", actions[0].Title);
@@ -112,11 +98,8 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task RegistersOnlyNewVirtualMembersUnsealActionWhenMemberIsProtectedVirtual()
     {
-        var actions = await new UnsealedConcreteClassCodeFixProvider()
-            .GetCodeActionsAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                "public class Foo { protected virtual void M() { } }",
-                ct: Ct);
+        var actions = await new UnsealedConcreteClassCodeFixProvider().GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(),
+            "public class Foo { protected virtual void M() { } }", ct: Ct);
 
         var action = Assert.Single(actions);
         Assert.Equal("Mark class as unsealed (has new virtual members)", action.Title);
@@ -126,10 +109,8 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task RegistersSealAndUnsealActionsWhenTypeOnlyOverridesMembers()
     {
-        var actions = await new UnsealedConcreteClassCodeFixProvider()
-            .GetCodeActionsAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                """public class Foo { public override string ToString() => ""; }""", ct: Ct);
+        var actions = await new UnsealedConcreteClassCodeFixProvider().GetCodeActionsAsync(new UnsealedConcreteClassAnalyzer(),
+            """public class Foo { public override string ToString() => ""; }""", ct: Ct);
 
         Assert.Equal(2, actions.Length);
         Assert.Equal("Seal class", actions[0].Title);
@@ -139,14 +120,11 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task FixAllDoesNotUnsealTypesWithNewVirtualMembers()
     {
-        var actual = await new UnsealedConcreteClassCodeFixProvider()
-            .ApplyFixAllAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                """
-                public class Standalone { }
-                public class Virtual { public virtual void M() { } }
-                """,
-                "SEAL0001.Unseal", ct: Ct);
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            """
+            public class Standalone { }
+            public class Virtual { public virtual void M() { } }
+            """, "SEAL0001.Unseal", ct: Ct);
 
         Assert.Equal("""
             // unsealed
@@ -158,14 +136,11 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task FixAllNewVirtualMembersUnsealsEveryTypeWithNewVirtualMembers()
     {
-        var actual = await new UnsealedConcreteClassCodeFixProvider()
-            .ApplyFixAllAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                """
-                public class Standalone { }
-                public class Virtual { public virtual void M() { } }
-                """,
-                "SEAL0001.Unseal.NewVirtualMembers", ct: Ct);
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            """
+            public class Standalone { }
+            public class Virtual { public virtual void M() { } }
+            """, "SEAL0001.Unseal.NewVirtualMembers", ct: Ct);
 
         Assert.Equal("""
             public class Standalone { }
@@ -209,8 +184,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
         "sealed class Out { [System.Obsolete] sealed unsafe class Inner { } }")]
     public static async Task SealsTypeWithoutDerivedTypes(string source, string expected)
     {
-        var actual = await new UnsealedConcreteClassCodeFixProvider()
-            .ApplyFixAsync(new UnsealedConcreteClassAnalyzer(), source, "SEAL0001.Seal", ct: Ct);
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(), source, "SEAL0001.Seal", ct: Ct);
 
         Assert.Equal(expected, actual);
     }
@@ -218,27 +192,21 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task FixAllSealsEveryTypeWithoutDerivedTypes()
     {
-        var actual = await new UnsealedConcreteClassCodeFixProvider()
-            .ApplyFixAllAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                "public class Foo { } public class Bar { }",
-                "SEAL0001.Seal", ct: Ct);
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            "public class Foo { } public class Bar { }", "SEAL0001.Seal", ct: Ct);
 
-        Assert.Equal("public sealed class Foo { } public sealed class Bar { }", actual);
+        Assert.Equal(
+            "public sealed class Foo { } public sealed class Bar { }", actual);
     }
 
     [Fact]
     public static async Task FixAllDoesNotSealTypeWithDerivedTypes()
     {
-        var actual = await new UnsealedConcreteClassCodeFixProvider()
-            .ApplyFixAllAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                "public class Foo { } public class Base { } public class Derived : Base { }",
-                "SEAL0001.Seal", ct: Ct);
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            "public class Foo { } public class Base { } public class Derived : Base { }", "SEAL0001.Seal", ct: Ct);
 
         Assert.Equal(
-            "public sealed class Foo { } public class Base { } public sealed class Derived : Base { }",
-            actual);
+            "public sealed class Foo { } public class Base { } public sealed class Derived : Base { }", actual);
     }
 
     [Theory]
@@ -335,8 +303,7 @@ public static class UnsealedConcreteClassCodeFixProviderTests
         "// unsealed\npublic partial class Foo { } public partial class Foo { }")]
     public static async Task UnsealsTypeWithoutDerivedTypes(string source, string expected)
     {
-        var actual = await new UnsealedConcreteClassCodeFixProvider()
-            .ApplyFixAsync(new UnsealedConcreteClassAnalyzer(), source, "SEAL0001.Unseal", ct: Ct);
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(), source, "SEAL0001.Unseal", ct: Ct);
 
         Assert.Equal(expected, actual);
     }
@@ -344,14 +311,11 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task FixAllUnsealsEveryTypeWithoutDerivedTypes()
     {
-        var actual = await new UnsealedConcreteClassCodeFixProvider()
-            .ApplyFixAllAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                """
-                public class Foo { }
-                public class Bar { }
-                """,
-                "SEAL0001.Unseal", ct: Ct);
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            """
+            public class Foo { }
+            public class Bar { }
+            """, "SEAL0001.Unseal", ct: Ct);
 
         Assert.Equal("""
             // unsealed
@@ -364,15 +328,12 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task FixAllDoesNotUnsealTypesWithDerivedTypes()
     {
-        var actual = await new UnsealedConcreteClassCodeFixProvider()
-            .ApplyFixAllAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                """
-                public class Base { }
-                public class Derived : Base { }
-                public class Standalone { }
-                """,
-                "SEAL0001.Unseal", ct: Ct);
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            """
+            public class Base { }
+            public class Derived : Base { }
+            public class Standalone { }
+            """, "SEAL0001.Unseal", ct: Ct);
 
         Assert.Equal("""
             public class Base { }
@@ -386,13 +347,11 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task UnsealsTypeWithDerivedTypes()
     {
-        var actual = await new UnsealedConcreteClassCodeFixProvider()
-            .ApplyFixAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                "public class Base { } public class Derived : Base { }",
-                "SEAL0001.Unseal.DerivedTypes", ct: Ct);
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(),
+            "public class Base { } public class Derived : Base { }", "SEAL0001.Unseal.DerivedTypes", ct: Ct);
 
-        Assert.Equal("// unsealed\npublic class Base { } public class Derived : Base { }", actual);
+        Assert.Equal(
+            "// unsealed\npublic class Base { } public class Derived : Base { }", actual);
     }
 
     [Fact]
@@ -502,16 +461,13 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task FixAllDerivedTypesUnsealsEveryTypeWithDerivedTypes()
     {
-        var actual = await new UnsealedConcreteClassCodeFixProvider()
-            .ApplyFixAllAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                """
-                public class Base1 { }
-                public sealed class Derived1 : Base1 { }
-                public class Base2 { }
-                public sealed class Derived2 : Base2 { }
-                """,
-                "SEAL0001.Unseal.DerivedTypes", ct: Ct);
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            """
+            public class Base1 { }
+            public sealed class Derived1 : Base1 { }
+            public class Base2 { }
+            public sealed class Derived2 : Base2 { }
+            """, "SEAL0001.Unseal.DerivedTypes", ct: Ct);
 
         Assert.Equal("""
             // unsealed
@@ -526,15 +482,12 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task FixAllDerivedTypesDoesNotUnsealTypesWithoutDerivedTypes()
     {
-        var actual = await new UnsealedConcreteClassCodeFixProvider()
-            .ApplyFixAllAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                """
-                public class Base { }
-                public class Derived : Base { }
-                public class Standalone { }
-                """,
-                "SEAL0001.Unseal.DerivedTypes", ct: Ct);
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAllAsync(new UnsealedConcreteClassAnalyzer(),
+            """
+            public class Base { }
+            public class Derived : Base { }
+            public class Standalone { }
+            """, "SEAL0001.Unseal.DerivedTypes", ct: Ct);
 
         Assert.Equal("""
             // unsealed
@@ -547,16 +500,13 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task SealsPartialProgramDeclarationWithTopLevelStatements()
     {
-        var actual = await new UnsealedConcreteClassCodeFixProvider()
-            .ApplyFixAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                """
-                using System;
-                Console.WriteLine("hello");
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(),
+            """
+            using System;
+            Console.WriteLine("hello");
 
-                public partial class Program { }
-                """,
-                "SEAL0001.Seal", ct: Ct);
+            public partial class Program { }
+            """, "SEAL0001.Seal", ct: Ct);
 
         Assert.Equal("""
             using System;
@@ -569,16 +519,13 @@ public static class UnsealedConcreteClassCodeFixProviderTests
     [Fact]
     public static async Task UnsealsPartialProgramDeclarationWithTopLevelStatements()
     {
-        var actual = await new UnsealedConcreteClassCodeFixProvider()
-            .ApplyFixAsync(
-                new UnsealedConcreteClassAnalyzer(),
-                """
-                using System;
-                Console.WriteLine("hello");
+        var actual = await new UnsealedConcreteClassCodeFixProvider().ApplyFixAsync(new UnsealedConcreteClassAnalyzer(),
+            """
+            using System;
+            Console.WriteLine("hello");
 
-                public partial class Program { }
-                """,
-                "SEAL0001.Unseal", ct: Ct);
+            public partial class Program { }
+            """, "SEAL0001.Unseal", ct: Ct);
 
         Assert.Equal("""
             using System;
