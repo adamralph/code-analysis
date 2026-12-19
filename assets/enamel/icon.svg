@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Enamel</title>
+  <rect width="512" height="512" rx="112" fill="#0F766E"/>
+  <rect x="96" y="96" width="320" height="320" rx="56" fill="#FFFFFF"/>
+  <circle cx="136" cy="136" r="11" fill="#0F766E"/>
+  <circle cx="376" cy="136" r="11" fill="#0F766E"/>
+  <circle cx="136" cy="376" r="11" fill="#0F766E"/>
+  <circle cx="376" cy="376" r="11" fill="#0F766E"/>
+  <path d="M322 178 H200 V334 H322 M200 256 H294" fill="none" stroke="#0F766E" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

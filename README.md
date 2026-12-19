@@ -10,6 +10,22 @@ A collection of [.NET source code analysis](https://learn.microsoft.com/dotnet/f
 <table>
   <tr>
     <td align="center" width="96">
+      <a href="README.Enamel.md">
+        <img src="assets/enamel/icon.svg" width="64" height="64" alt="Enamel icon">
+      </a>
+    </td>
+    <td>
+      <h2><a href="README.Enamel.md">Enamel</a></h2>
+      <p>
+        <a href="https://www.nuget.org/packages/Enamel">
+          <img src="https://img.shields.io/nuget/v/Enamel.svg?style=flat" alt="NuGet version">
+        </a>
+      </p>
+      <p>Explicitly <code>public</code> members and nested types of types that are not visible outside the assembly should be <code>internal</code>, with a code fix that makes the change.</p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="96">
       <a href="README.Sealant.md">
         <img src="assets/sealant/icon.svg" width="64" height="64" alt="Sealant icon">
       </a>

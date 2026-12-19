@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../fixtures/Fixtures/Fixtures.csproj" />
+    <ProjectReference Include="../../src/Enamel/Enamel.csproj" />
     <ProjectReference Include="../../src/Sealant/Sealant.csproj" />
   </ItemGroup>
 

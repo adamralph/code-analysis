@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>A .NET source code analysis package, developed by humans, that reports a compiler warning whenever a member or nested type is explicitly public but its containing type is not visible outside the assembly, and includes a code fix that changes public to internal.</Description>
+    <MinVerTagPrefix>Enamel.</MinVerTagPrefix>
+    <PackageReleaseNotes>https://github.com/adamralph/code-analysis/blob/main/CHANGELOG.Enamel.md</PackageReleaseNotes>
+    <PackageTags>$(PackageTags);internal</PackageTags>
+    <Product>Enamel</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Enamel.Analyzers/Enamel.Analyzers.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="All" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../assets/enamel/icon.png" Pack="true" PackagePath="/" />
+    <None Include="../../README.Enamel.md" Pack="true" PackagePath="/README.md" />
+  </ItemGroup>
+
+  <Target Name="_IncludeAnalyzersInPackage">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="analyzers/dotnet/cs/" />
+      <TfmSpecificPackageFile Include="../Enamel.Analyzers/bin/$(Configuration)/netstandard2.0/Enamel.Analyzers.dll" PackagePath="analyzers/dotnet/cs/" />
+    </ItemGroup>
+  </Target>
+
+</Project>
