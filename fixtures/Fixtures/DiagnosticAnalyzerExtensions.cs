@@ -7,13 +7,6 @@ namespace Fixtures;
 
 public static class DiagnosticAnalyzerExtensions
 {
-    private static readonly ImmutableArray<MetadataReference> References =
-    [
-        .. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
-            .Split(Path.PathSeparator)
-            .Select(path => MetadataReference.CreateFromFile(path)),
-    ];
-
     public static Task<ImmutableArray<Diagnostic>> GetDiagnosticsAsync(
         this DiagnosticAnalyzer analyzer,
         (string Text, string Path)[] files,
@@ -24,7 +17,7 @@ public static class DiagnosticAnalyzerExtensions
                 "Test",
                 files.Select(file =>
                     CSharpSyntaxTree.ParseText(file.Text, new CSharpParseOptions(LanguageVersion.Latest), file.Path)),
-                References,
+                TestReferences.All,
                 new CSharpCompilationOptions(
                     outputKind, allowUnsafe: true, nullableContextOptions: NullableContextOptions.Enable))
             .WithAnalyzers(

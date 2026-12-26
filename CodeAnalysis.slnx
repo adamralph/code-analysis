@@ -3,6 +3,8 @@
     <Project Path="fixtures/Fixtures/Fixtures.csproj" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/Enamel.Analyzers/Enamel.Analyzers.csproj" />
+    <Project Path="src/Enamel/Enamel.csproj" />
     <Project Path="src/Sealant.Analyzers/Sealant.Analyzers.csproj" />
     <Project Path="src/Sealant/Sealant.csproj" />
   </Folder>
