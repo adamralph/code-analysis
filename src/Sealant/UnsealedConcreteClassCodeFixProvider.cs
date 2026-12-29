@@ -66,7 +66,7 @@ internal sealed class UnsealedConcreteClassCodeFixProvider : CodeFixProvider
         }
     }
 
-    private static SyntaxNode Seal(SyntaxNode root, TypeDeclarationSyntax declaration, Ct _)
+    private static SyntaxNode Seal(SyntaxNode root, TypeDeclarationSyntax declaration, Ct ct)
     {
         var (nextToken, nextTokenIndex) = GetInsertionPoint(declaration);
         var @sealed = SyntaxFactory.Token(SyntaxKind.SealedKeyword).WithTrailingTrivia(SyntaxFactory.Space);
